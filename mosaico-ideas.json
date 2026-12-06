@@ -1,49 +1,44 @@
 {
-    "schema":  "mosaico-ideas/project-release/1",
-    "project":  {
-                    "title":  "AI Notes",
-                    "content_type":  "software",
-                    "boards":  [
-
-                               ],
-                    "tags":  [
-                                 "voice",
-                                 "notes",
-                                 "todo",
-                                 "ai"
-                             ],
-                    "external_links":  [
-
-                                       ]
-                },
-    "firmware":  "build/ai_notes-system-update.irisfw",
-    "website":  {
-                    "readme":  "README.md",
-                    "covers":  [
-                                   "assets/cover.png"
-                               ],
-                    "resources":  [
-
-                                  ],
-                    "attachments":  [
-
-                                    ]
-                },
-    "device":  {
-                   "default_locale":  "en",
-                   "presentations":  {
-                                         "zh-CN":  {
-                                                       "name":  "AI Notes",
-                                                       "description":  "Voice notes and to-dos in your own words.",
-                                                       "font":  "assets/font.ttf",
-                                                       "icon":  "assets/icon.png"
-                                                   },
-                                         "en":  {
-                                                    "name":  "AI Notes",
-                                                    "description":  "Voice notes and to-dos in your own words.",
-                                                    "font":  "assets/font.ttf",
-                                                    "icon":  "assets/icon.png"
-                                                }
-                                     }
-               }
+    "schema": "mosaico-ideas/project-release/1",
+    "project": {
+        "title": "AI Notes",
+        "content_type": "software",
+        "boards": [],
+        "tags": [
+            "voice",
+            "notes",
+            "todo",
+            "ai"
+        ],
+        "external_links": []
+    },
+    "firmware": "build/ai_notes-system-update.irisfw",
+    "website": {
+        "readme": "README.md",
+        "covers": [
+            "assets/cover.png",
+            "docs/screenshots/home.png",
+            "docs/screenshots/add-todo.png",
+            "docs/screenshots/settings.png"
+        ],
+        "resources": [],
+        "attachments": []
+    },
+    "device": {
+        "default_locale": "en",
+        "presentations": {
+            "zh-CN": {
+                "name": "AI Notes",
+                "description": "Voice notes and to-dos in your own words.",
+                "font": "assets/font.ttf",
+                "icon": "assets/icon.png"
+            },
+            "en": {
+                "name": "AI Notes",
+                "description": "Voice notes and to-dos in your own words.",
+                "font": "assets/font.ttf",
+                "icon": "assets/icon.png"
+            }
+        }
+    }
 }

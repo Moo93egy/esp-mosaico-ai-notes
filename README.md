@@ -6,6 +6,14 @@ talk, and get your own words back as a note with a to-do list.
 **Author:** MOO ([Moo93Egy](https://github.com/Moo93egy))  
 **Co-author:** Claude (Anthropic)
 
+## Screenshots
+
+Images are rendered with invented sample notes (name "Alex"), not real data.
+
+| Notes | Add a to-do | Settings |
+|---|---|---|
+| ![Notes](docs/screenshots/home.png) | ![Add a to-do](docs/screenshots/add-todo.png) | ![Settings](docs/screenshots/settings.png) |
+
 ## Features
 
 - Record up to 2 minutes with the **Talk** button or the AI button.
