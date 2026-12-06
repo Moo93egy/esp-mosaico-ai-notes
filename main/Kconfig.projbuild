@@ -1,0 +1,10 @@
+menu "AI Notes"
+
+    config NOTES_REMOTE_TOUCH
+        bool "Allow taps from a connected PC (testing only)"
+        default n
+        help
+            Registers the ESP-Iris pointer RPC so a connected or paired PC can
+            tap and swipe the screen. Leave off in released builds.
+
+endmenu

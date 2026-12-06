@@ -1,0 +1,5 @@
+dependencies:
+  espressif/cjson: "^1.7"
+  esp-mosaico-bsp:
+    version: "*"
+    override_path: "../../../../submodule/esp-mosaico-bsp/components/esp-mosaico-bsp"
