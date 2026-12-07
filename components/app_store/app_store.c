@@ -81,6 +81,27 @@ esp_err_t app_store_save_settings(const app_settings_t *settings)
     return err;
 }
 
+esp_err_t app_store_clear_settings(void)
+{
+    nvs_handle_t nvs;
+    esp_err_t err = nvs_open(NAMESPACE, NVS_READWRITE, &nvs);
+    if (err != ESP_OK) {
+        return err;
+    }
+    static const char *const keys[] = { "provider", "api_key", "model", "language" };
+    for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i) {
+        const esp_err_t erased = nvs_erase_key(nvs, keys[i]);
+        if (erased != ESP_OK && erased != ESP_ERR_NVS_NOT_FOUND) {
+            err = erased;
+        }
+    }
+    if (err == ESP_OK) {
+        err = nvs_commit(nvs);
+    }
+    nvs_close(nvs);
+    return err;
+}
+
 bool app_store_load_sort_by_priority(void)
 {
     nvs_handle_t nvs;

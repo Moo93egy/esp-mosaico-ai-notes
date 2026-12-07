@@ -8,11 +8,15 @@ talk, and get your own words back as a note with a to-do list.
 
 ## Screenshots
 
-Images are rendered with invented sample notes (name "Alex"), not real data.
+Captured from the board. Note titles, the address and the PIN were replaced with sample text. The last two screens are renders with sample data.
 
-| Notes | Add a to-do | Settings |
+| Notes | Note | Done |
 |---|---|---|
-| ![Notes](docs/screenshots/home.png) | ![Add a to-do](docs/screenshots/add-todo.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Notes](docs/screenshots/home.png) | ![A note](docs/screenshots/note.png) | ![Done](docs/screenshots/done.png) |
+
+| Setup warning | Add a to-do | Settings |
+|---|---|---|
+| ![Setup](docs/screenshots/setup.png) | ![Add a to-do](docs/screenshots/add-todo.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## Features
 
@@ -41,8 +45,16 @@ Images are rendered with invented sample notes (name "Alex"), not real data.
 
 - Your recordings are sent to the provider you choose (Google or OpenRouter).
   Their terms apply, and free models may keep or train on what you send.
-- The API key is stored **unencrypted** on the board.
-- The setup page uses plain HTTP. Use it only on a network you trust.
+- The API key is stored **unencrypted** in the board's flash (no flash or NVS
+  encryption). Anyone who gets the board and reads its flash could use your API
+  quota or run up charges on your account. Use a key made only for this board,
+  with a spending limit, and revoke it if the board is lost. **Remove the key**
+  on the setup page deletes it from the board.
+- The setup page uses plain **HTTP**. The PIN only limits who can use the page;
+  it does **not** encrypt the key on its way to the board. Use it only on a
+  network you trust. The board shows a warning on screen and the page shows one
+  before you enter a key.
+- Calls from the board to Google or OpenRouter use HTTPS with certificate checks.
 - Notes are kept on the board (up to 150). Installing another app may overwrite
   them.
 

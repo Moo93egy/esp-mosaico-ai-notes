@@ -39,6 +39,14 @@ static const char PAGE[] =
     "label{display:block;margin:.8rem 0 .2rem}input,select,button{font:inherit;width:100%;"
     "box-sizing:border-box;padding:.5rem}button{margin-top:1rem}</style>"
     "<h1>AI Notes</h1>"
+    "<div style='border:2px solid #c60;padding:.6rem;margin:.6rem 0'>"
+    "<b>Read before entering your key</b><ul>"
+    "<li>This page uses plain <b>HTTP</b>. The PIN only limits who can use the page; it does "
+    "<b>not</b> encrypt the key on its way to the board. Use a Wi-Fi network you trust.</li>"
+    "<li>The key is stored <b>unencrypted</b> on the board. Anyone who gets the board and "
+    "reads its flash could use your API quota or run up charges on your account.</li>"
+    "<li>Use a key made only for this board, with a spending limit, and delete it at the "
+    "provider if the board is lost. You can also remove it below.</li></ul></div>"
     "<form method=post action=/save>"
     "<label>PIN shown on the board</label><input name=pin inputmode=numeric required>"
     "<label>Provider</label><select name=provider>"
@@ -51,6 +59,9 @@ static const char PAGE[] =
     "<label>PIN</label><input name=pin inputmode=numeric required>"
     "<label>Name shown on the board</label><input name=user maxlength=30>"
     "<button>Save name</button></form>"
+    "<h2>Remove the saved key</h2><form method=post action=/forget>"
+    "<label>PIN</label><input name=pin inputmode=numeric required>"
+    "<button>Remove key from the board</button></form>"
     "<h2>Saved notes</h2><form method=post action=/notes>"
     "<label>PIN</label><input name=pin inputmode=numeric required>"
     "<button>Show notes</button></form>";
@@ -210,6 +221,27 @@ static esp_err_t post_save(httpd_req_t *request)
     return result;
 }
 
+static esp_err_t post_forget(httpd_req_t *request)
+{
+    char *form = malloc(FORM_BYTES);
+    esp_err_t result = ESP_FAIL;
+    if (!form) {
+        result = respond(request, "500 Internal Server Error", "Out of memory.");
+    } else if (read_form(request, form)) {
+        if (app_store_clear_settings() != ESP_OK) {
+            result = respond(request, "500 Internal Server Error", "Could not remove the key.");
+        } else {
+            result = respond(request, "200 OK", "The key was removed from the board.");
+            web.saved(web.ctx);
+        }
+    }
+    if (form) {
+        mbedtls_platform_zeroize(form, FORM_BYTES);
+    }
+    free(form);
+    return result;
+}
+
 static esp_err_t post_profile(httpd_req_t *request)
 {
     char *form = malloc(FORM_BYTES);
@@ -331,6 +363,7 @@ esp_err_t app_web_start(app_web_saved_cb_t saved, void *ctx, char pin[APP_WEB_PI
         { .uri = "/save", .method = HTTP_POST, .handler = post_save },
         { .uri = "/notes", .method = HTTP_POST, .handler = post_notes },
         { .uri = "/profile", .method = HTTP_POST, .handler = post_profile },
+        { .uri = "/forget", .method = HTTP_POST, .handler = post_forget },
     };
     for (size_t i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i) {
         const esp_err_t err = httpd_register_uri_handler(web.server, &routes[i]);

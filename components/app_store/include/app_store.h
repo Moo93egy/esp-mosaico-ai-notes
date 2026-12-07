@@ -33,6 +33,9 @@ typedef struct {
  * The caller should wipe out after use. */
 esp_err_t app_store_load_settings(app_settings_t *out);
 esp_err_t app_store_save_settings(const app_settings_t *settings);
+
+/* Erase the saved API key (and model and language). */
+esp_err_t app_store_clear_settings(void);
 const char *app_store_default_model(app_provider_t provider);
 
 typedef struct {

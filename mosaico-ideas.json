@@ -18,6 +18,9 @@
         "covers": [
             "assets/cover.png",
             "docs/screenshots/home.png",
+            "docs/screenshots/note.png",
+            "docs/screenshots/done.png",
+            "docs/screenshots/setup.png",
             "docs/screenshots/add-todo.png",
             "docs/screenshots/settings.png"
         ],

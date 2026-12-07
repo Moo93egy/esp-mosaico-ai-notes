@@ -469,7 +469,7 @@ static void open_setup(void)
 {
     esp_netif_ip_info_t ip = {0};
     char pin[APP_WEB_PIN_BYTES];
-    char text[192];
+    char text[256];
     flow.page = PAGE_NOTICE;
     app_notes_ui_show_message("Setup", "Waiting for Wi-Fi.", NULL, NULL);
     if (!app_recorder_wait_network(SETUP_NETWORK_MS) ||
@@ -481,7 +481,7 @@ static void open_setup(void)
         show_notice("Setup failed", "The setup page could not start.");
         return;
     }
-    snprintf(text, sizeof(text), "On the same Wi-Fi, open\nhttp://" IPSTR "\n\nPIN: %s",
+    snprintf(text, sizeof(text), "On the same Wi-Fi, open\nhttp://" IPSTR "\nPIN: %s\n\nNot encrypted: the key is\nsent and stored in plain\ntext. Use a limited key.",
              IP2STR(&ip.ip), pin);
     flow.page = PAGE_SETUP;
     app_notes_ui_show_message("Setup", text, NULL, "Close");
