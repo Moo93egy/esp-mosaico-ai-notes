@@ -281,7 +281,8 @@ static void show_home(void)
         if (flow.by_priority) {
             qsort(list, count, sizeof(*list), by_priority);
         }
-        /* The Archive tab lists archived notes; every other tab the rest. */
+        /* The Archived view lists archived notes, Done history from all notes,
+         * and the other tabs the notes that are not archived. */
         const uint8_t want = flow.tab == APP_UI_TAB_ARCHIVE ? 1 : 0;
         size_t kept = 0;
         uint32_t open = 0;
@@ -289,7 +290,7 @@ static void show_home(void)
             if (!list[i].archived) {
                 open += list[i].open_todos;
             }
-            if (list[i].archived == want) {
+            if (flow.tab == APP_UI_TAB_DONE || list[i].archived == want) {
                 list[kept++] = list[i];
             }
         }

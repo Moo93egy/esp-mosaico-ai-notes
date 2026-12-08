@@ -122,7 +122,8 @@ static const button_t s_buttons[] = {
     { gsp_notes_event_is_tab_notes, APP_UI_TAB, APP_UI_TAB_NOTES },
     { gsp_notes_event_is_tab_todo, APP_UI_TAB, APP_UI_TAB_TODO },
     { gsp_notes_event_is_tab_done, APP_UI_TAB, APP_UI_TAB_DONE },
-    { gsp_notes_event_is_tab_archive, APP_UI_TAB, APP_UI_TAB_ARCHIVE },
+    { gsp_notes_event_is_show_active, APP_UI_TAB, APP_UI_TAB_NOTES },
+    { gsp_notes_event_is_show_archived, APP_UI_TAB, APP_UI_TAB_ARCHIVE },
     { gsp_notes_event_is_p1, APP_UI_PRIORITY, 1 },
     { gsp_notes_event_is_p2, APP_UI_PRIORITY, 2 },
     { gsp_notes_event_is_p3, APP_UI_PRIORITY, 3 },
@@ -233,11 +234,15 @@ void app_notes_ui_show_home(const app_ui_home_t *home)
     }
     gsp_notes_todo_tab_text_set_text(view.ui, tab);
     gsp_notes_sort_text_set_text(view.ui, home->by_priority ? "Priority" : "Date");
-    gsp_notes_tab0_set_color(view.ui, home->tab == APP_UI_TAB_NOTES ? view.accent : TAB_IDLE);
+    const bool archived = home->tab == APP_UI_TAB_ARCHIVE;
+    gsp_notes_tab0_set_color(view.ui, home->tab == APP_UI_TAB_NOTES || archived ? view.accent :
+                                      TAB_IDLE);
+    gsp_notes_sw0_set_color(view.ui, home->tab == APP_UI_TAB_NOTES ? view.accent : TAB_IDLE);
+    gsp_notes_sw1_set_color(view.ui, archived ? view.accent : TAB_IDLE);
     gsp_notes_tab1_set_color(view.ui, home->tab == APP_UI_TAB_TODO ? view.accent : TAB_IDLE);
     gsp_notes_tab2_set_color(view.ui, home->tab == APP_UI_TAB_DONE ? view.accent : TAB_IDLE);
-    gsp_notes_tab3_set_color(view.ui, home->tab == APP_UI_TAB_ARCHIVE ? view.accent : TAB_IDLE);
-    const bool notes = home->tab == APP_UI_TAB_NOTES || home->tab == APP_UI_TAB_ARCHIVE;
+    const bool notes = home->tab == APP_UI_TAB_NOTES || archived;
+    gsp_notes_notes_switch_set_visible(view.ui, notes);
     const bool todo = home->tab == APP_UI_TAB_TODO;
     gsp_notes_bar_notes_set_visible(view.ui, !todo);
     gsp_notes_bar_todo_set_visible(view.ui, todo);

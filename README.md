@@ -25,8 +25,9 @@ Captured from the board. Note titles, the address and the PIN were replaced with
 - Review each note, then **Save** or **Discard** it.
 - Notes ordered by date or by priority (P1 urgent, P2 normal, P3 low).
 - **To do** and **Done** tabs; add a to-do by keyboard or by voice.
-- **Archive** a note from its screen to clear it off the Notes tab (its to-dos leave
-  the To do and Done tabs too). Open the **Archive** tab to read it or **Restore** it.
+- **Archive** a note from its screen to clear it off the Notes tab. Switch the Notes
+  tab to **Archived** to read it or **Restore** it. Archiving hides the note's open
+  to-dos; completed to-dos stay in the Done tab as a history.
 - Settings on the device: accent colour, background colour and screen rotation.
 - A web page served by the board for your API key, your name and reading notes.
 
