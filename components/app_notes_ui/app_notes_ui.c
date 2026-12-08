@@ -117,10 +117,12 @@ static const button_t s_buttons[] = {
     { gsp_notes_event_is_back, APP_UI_BACK, 0 },
     { gsp_notes_event_is_type, APP_UI_TYPE, 0 },
     { gsp_notes_event_is_speak, APP_UI_SPEAK, 0 },
+    { gsp_notes_event_is_archive, APP_UI_ARCHIVE, 0 },
     { gsp_notes_event_is_keys_key, APP_UI_RIGHT, 0 }, /* only OK arrives */
     { gsp_notes_event_is_tab_notes, APP_UI_TAB, APP_UI_TAB_NOTES },
     { gsp_notes_event_is_tab_todo, APP_UI_TAB, APP_UI_TAB_TODO },
     { gsp_notes_event_is_tab_done, APP_UI_TAB, APP_UI_TAB_DONE },
+    { gsp_notes_event_is_tab_archive, APP_UI_TAB, APP_UI_TAB_ARCHIVE },
     { gsp_notes_event_is_p1, APP_UI_PRIORITY, 1 },
     { gsp_notes_event_is_p2, APP_UI_PRIORITY, 2 },
     { gsp_notes_event_is_p3, APP_UI_PRIORITY, 3 },
@@ -234,11 +236,14 @@ void app_notes_ui_show_home(const app_ui_home_t *home)
     gsp_notes_tab0_set_color(view.ui, home->tab == APP_UI_TAB_NOTES ? view.accent : TAB_IDLE);
     gsp_notes_tab1_set_color(view.ui, home->tab == APP_UI_TAB_TODO ? view.accent : TAB_IDLE);
     gsp_notes_tab2_set_color(view.ui, home->tab == APP_UI_TAB_DONE ? view.accent : TAB_IDLE);
-    const bool notes = home->tab == APP_UI_TAB_NOTES;
+    gsp_notes_tab3_set_color(view.ui, home->tab == APP_UI_TAB_ARCHIVE ? view.accent : TAB_IDLE);
+    const bool notes = home->tab == APP_UI_TAB_NOTES || home->tab == APP_UI_TAB_ARCHIVE;
     const bool todo = home->tab == APP_UI_TAB_TODO;
     gsp_notes_bar_notes_set_visible(view.ui, !todo);
     gsp_notes_bar_todo_set_visible(view.ui, todo);
-    gsp_notes_empty_set_visible(view.ui, home->notes == 0);
+    gsp_notes_empty_set_visible(view.ui, home->notes == 0 && home->tab == APP_UI_TAB_NOTES);
+    gsp_notes_empty_archive_set_visible(view.ui, home->notes == 0 &&
+                                        home->tab == APP_UI_TAB_ARCHIVE);
     gsp_notes_empty_todo_set_visible(view.ui, home->todos == 0);
     show_screen(true, notes, !notes, false, false, false);
     gsp_notes_notes_set_total(view.ui, view.notes, home->notes);
@@ -295,8 +300,11 @@ void app_notes_ui_set_note_left(const char *text)
 }
 
 void app_notes_ui_show_note(const char *title, const char *meta, uint32_t lines,
-                            uint8_t priority, const char *left, const char *right)
+                            uint8_t priority, const char *left, const char *middle,
+                            const char *right)
 {
+    gsp_notes_view_mid_set_visible(view.ui, middle != NULL);
+    gsp_notes_view_mid_text_set_text(view.ui, middle ? middle : "");
     gsp_notes_view_title_set_text(view.ui, title);
     gsp_notes_view_meta_set_text(view.ui, meta);
     gsp_notes_view_left_text_set_text(view.ui, left);

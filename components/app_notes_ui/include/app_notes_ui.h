@@ -30,9 +30,15 @@ typedef enum {
     APP_UI_BACK,       /* settings: return home */
     APP_UI_TYPE,       /* to-do tab: add by keyboard */
     APP_UI_SPEAK,      /* to-do tab: add by voice */
+    APP_UI_ARCHIVE,    /* note screen: archive or restore */
 } app_ui_event_t;
 
-typedef enum { APP_UI_TAB_NOTES, APP_UI_TAB_TODO, APP_UI_TAB_DONE } app_ui_tab_t;
+typedef enum {
+    APP_UI_TAB_NOTES,
+    APP_UI_TAB_TODO,
+    APP_UI_TAB_DONE,
+    APP_UI_TAB_ARCHIVE,
+} app_ui_tab_t;
 
 typedef struct {
     uint8_t priority;
@@ -91,9 +97,11 @@ void app_notes_ui_refresh_lines(void);
 void app_notes_ui_show_message(const char *title, const char *body, const char *left,
                                const char *right);
 
-/* A note with scrollable text lines and the priority buttons. */
+/* A note with scrollable text lines and the priority buttons. The middle
+ * button (archive or restore) is hidden when middle is NULL. */
 void app_notes_ui_show_note(const char *title, const char *meta, uint32_t lines,
-                            uint8_t priority, const char *left, const char *right);
+                            uint8_t priority, const char *left, const char *middle,
+                            const char *right);
 
 void app_notes_ui_show_settings(const char *user, uint8_t accent, uint8_t background,
                                 uint16_t rotation_degrees);

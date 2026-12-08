@@ -57,10 +57,11 @@ add("container", -1, 0, 0, 480, 480, bg_color=BLACK, name="backdrop", bind="back
 # Home: header and bottom bar, shared by the three tabs.
 home = shown_by("home", hidden=False)
 label(home, 120, 3, 240, 22, " ", 15, GREY, name="user_name", align="center")
-button(home, 48, 28, 120, 44, "tab_notes", "Notes", size=19, tint="tab0")
-button(home, 176, 28, 128, 44, "tab_todo", "To do", size=19, text_name="todo_tab_text",
+button(home, 28, 28, 100, 44, "tab_notes", "Notes", size=17, tint="tab0")
+button(home, 136, 28, 100, 44, "tab_todo", "To do", size=17, text_name="todo_tab_text",
        tint="tab1")
-button(home, 312, 28, 120, 44, "tab_done", "Done", size=19, tint="tab2")
+button(home, 244, 28, 100, 44, "tab_done", "Done", size=17, tint="tab2")
+button(home, 352, 28, 100, 44, "tab_archive", "Archive", size=17, tint="tab3")
 button(home, 40, 374, 112, 64, "sort", "Date", size=18, text_name="sort_text")
 button(home, 336, 374, 104, 64, "settings", "Settings", size=17)
 bar_notes = shown_by("bar_notes", 160, 374, 168, 64, hidden=False, parent=home)
@@ -74,6 +75,8 @@ add("list", notes_page, 0, 0, 432, 280, name="notes", row_template="note_row",
     item_height=76, item_count=0)
 label(notes_page, 16, 96, 400, 70, "No notes yet.\nTap Talk to make one.", 21, GREY,
       name="empty", overflow="clip", bind_target="visible")
+label(notes_page, 16, 96, 400, 40, "No archived notes.", 21, GREY, name="empty_archive",
+      overflow="clip", bind_target="visible")
 todo_page = shown_by("todo_page", 24, 84, 432, 280)
 add("list", todo_page, 0, 0, 432, 280, name="todos", row_template="todo_row",
     item_height=92, item_count=0)
@@ -104,8 +107,10 @@ for number, x in ((1, 232), (2, 302), (3, 372)):
     add("container", view, x - 3, 61, 66, 40, bg_color=WHITE, radius=20,
         name=f"ring{number}", bind=f"ring{number}", bind_target="visible", hidden=number != 2)
     button(view, x, 64, 60, 34, f"p{number}", f"P{number}", PRIORITY_COLORS[number], BLACK, 17)
-button(view, 50, 366, 180, 60, "left", "Discard", text_name="view_left_text", size=21)
-button(view, 250, 366, 180, 60, "right", "Save", ACCENTS[0], BLACK, 21,
+button(view, 24, 366, 130, 60, "left", "Discard", text_name="view_left_text", size=19)
+middle = shown_by("view_mid", 175, 366, 130, 60, parent=view)
+button(middle, 0, 0, 130, 60, "archive", "Archive", text_name="view_mid_text", size=19)
+button(view, 326, 366, 130, 60, "right", "Save", ACCENTS[0], BLACK, 19,
        text_name="view_right_text", tint="view_tint")
 
 # Typing a new to-do.

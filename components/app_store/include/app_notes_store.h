@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "esp_err.h"
@@ -22,6 +23,7 @@ typedef struct {
     uint8_t priority;
     char title[APP_NOTE_TITLE_BYTES];
     uint8_t open_todos; /* Filled by list and read; not stored. */
+    uint8_t archived;   /* 1 when moved out of the main lists. */
 } app_note_info_t;
 
 typedef struct {
@@ -42,6 +44,7 @@ esp_err_t app_notes_store_list(app_note_info_t *out, size_t capacity, size_t *co
 
 esp_err_t app_notes_store_read(uint32_t id, app_note_t *out);
 esp_err_t app_notes_store_set_priority(uint32_t id, uint8_t priority);
+esp_err_t app_notes_store_set_archived(uint32_t id, bool archived);
 
 /* Rewrite the title, priority and text of the saved note note->info.id. */
 esp_err_t app_notes_store_update(const app_note_t *note);

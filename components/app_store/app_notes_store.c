@@ -27,7 +27,7 @@ typedef struct {
     uint32_t id;
     int64_t created;
     uint8_t priority;
-    uint8_t reserved;
+    uint8_t archived; /* Older records stored 0 here. */
     uint16_t title_bytes;
     uint16_t text_bytes;
     uint16_t padding;
@@ -86,6 +86,7 @@ static void unpack_info(const record_t *header, app_note_info_t *out)
     out->id = header->id;
     out->created = header->created;
     out->priority = header->priority;
+    out->archived = header->archived ? 1 : 0;
     memcpy(out->title, s_record + sizeof(*header), header->title_bytes);
     out->title[header->title_bytes] = '\0';
     const size_t open = app_todo_count_open(
@@ -114,6 +115,7 @@ static size_t pack(const app_note_t *note, uint32_t id)
         .id = id,
         .created = note->info.created,
         .priority = note->info.priority,
+        .archived = note->info.archived ? 1 : 0,
         .title_bytes = (uint16_t)bounded_length(note->info.title, APP_NOTE_TITLE_BYTES),
         .text_bytes = (uint16_t)bounded_length(note->text, APP_NOTE_TEXT_BYTES),
     };
@@ -266,7 +268,7 @@ esp_err_t app_notes_store_read(uint32_t id, app_note_t *out)
     return err;
 }
 
-static esp_err_t change(uint32_t id, const uint8_t *priority)
+static esp_err_t change(uint32_t id, const uint8_t *priority, const uint8_t *archived)
 {
     if (!s_lock) {
         return ESP_ERR_INVALID_STATE;
@@ -277,11 +279,16 @@ static esp_err_t change(uint32_t id, const uint8_t *priority)
     nvs_handle_t nvs;
     esp_err_t err = open_notes(NVS_READWRITE, &nvs);
     if (err == ESP_OK) {
-        if (priority) {
+        if (priority || archived) {
             record_t header;
             err = load(nvs, key, &header);
             if (err == ESP_OK) {
-                header.priority = *priority;
+                if (priority) {
+                    header.priority = *priority;
+                }
+                if (archived) {
+                    header.archived = *archived;
+                }
                 memcpy(s_record, &header, sizeof(header));
                 err = nvs_set_blob(nvs, key, s_record,
                                    sizeof(header) + header.title_bytes + header.text_bytes);
@@ -303,10 +310,16 @@ esp_err_t app_notes_store_set_priority(uint32_t id, uint8_t priority)
     if (priority < APP_NOTE_PRIORITY_HIGH || priority > APP_NOTE_PRIORITY_LOW) {
         return ESP_ERR_INVALID_ARG;
     }
-    return change(id, &priority);
+    return change(id, &priority, NULL);
+}
+
+esp_err_t app_notes_store_set_archived(uint32_t id, bool archived)
+{
+    const uint8_t value = archived ? 1 : 0;
+    return change(id, NULL, &value);
 }
 
 esp_err_t app_notes_store_delete(uint32_t id)
 {
-    return change(id, NULL);
+    return change(id, NULL, NULL);
 }

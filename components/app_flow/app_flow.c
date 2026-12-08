@@ -95,6 +95,7 @@ static struct {
     app_ui_tab_t tab;
     app_prefs_t prefs;
     bool speaking_todo; /* The recording becomes a to-do. */
+    uint32_t open_todos; /* In notes that are not archived. */
 } flow;
 
 static void post(event_type_t type, app_ui_event_t ui, uint32_t value)
@@ -267,9 +268,7 @@ static void draw_home(void)
         .tab = flow.tab,
         .by_priority = flow.by_priority,
     };
-    for (size_t i = 0; i < flow.data->note_count; ++i) {
-        home.open_todos += flow.data->notes[i].open_todos;
-    }
+    home.open_todos = flow.open_todos;
     flow.page = PAGE_HOME;
     app_notes_ui_show_home(&home);
 }
@@ -282,15 +281,34 @@ static void show_home(void)
         if (flow.by_priority) {
             qsort(list, count, sizeof(*list), by_priority);
         }
+        /* The Archive tab lists archived notes; every other tab the rest. */
+        const uint8_t want = flow.tab == APP_UI_TAB_ARCHIVE ? 1 : 0;
+        size_t kept = 0;
+        uint32_t open = 0;
+        for (size_t i = 0; i < count; ++i) {
+            if (!list[i].archived) {
+                open += list[i].open_todos;
+            }
+            if (list[i].archived == want) {
+                list[kept++] = list[i];
+            }
+        }
         lock();
-        memcpy(flow.data->notes, list, count * sizeof(*list));
-        flow.data->note_count = count;
+        memcpy(flow.data->notes, list, kept * sizeof(*list));
+        flow.data->note_count = kept;
+        flow.open_todos = open;
         unlock();
     } else {
         ESP_LOGW(TAG, "notes could not be listed");
     }
     free(list);
-    load_todos();
+    if (flow.tab == APP_UI_TAB_ARCHIVE) {
+        lock();
+        flow.data->todo_count = 0;
+        unlock();
+    } else {
+        load_todos();
+    }
     draw_home();
 }
 
@@ -312,6 +330,8 @@ static void show_note(page_t page)
     app_notes_ui_show_note(flow.data->shown.info.title, date, (uint32_t)flow.data->line_count,
                            flow.data->shown.info.priority,
                            page == PAGE_REVIEW ? "Discard" : "Delete",
+                           page == PAGE_REVIEW ? NULL :
+                           flow.data->shown.info.archived ? "Restore" : "Archive",
                            page == PAGE_REVIEW ? "Save" : "Back");
 }
 
@@ -341,7 +361,7 @@ static void save_draft(void)
     app_notes_ui_set_note_left("Discard");
     app_notes_ui_show_note("Could not save", err == ESP_ERR_NO_MEM ? "Notes are full" :
                            "Storage error", (uint32_t)flow.data->line_count,
-                           flow.data->shown.info.priority, "Discard", "Retry");
+                           flow.data->shown.info.priority, "Discard", NULL, "Retry");
 }
 
 static void set_priority(uint8_t priority)
@@ -461,6 +481,15 @@ static void delete_shown(void)
     }
     if (app_notes_store_delete(flow.data->shown.info.id) != ESP_OK) {
         ESP_LOGW(TAG, "delete failed");
+    }
+    show_home();
+}
+
+static void archive_shown(void)
+{
+    const bool archive = !flow.data->shown.info.archived;
+    if (app_notes_store_set_archived(flow.data->shown.info.id, archive) != ESP_OK) {
+        ESP_LOGW(TAG, "archive failed");
     }
     show_home();
 }
@@ -687,6 +716,8 @@ static void on_button(app_ui_event_t event, uint32_t value)
             toggle_todo(value);
         } else if (event == APP_UI_PRIORITY) {
             set_priority((uint8_t)value);
+        } else if (event == APP_UI_ARCHIVE) {
+            archive_shown();
         } else if (left) {
             delete_shown();
         } else if (right) {
